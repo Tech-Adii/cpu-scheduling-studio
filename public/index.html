@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f0">
+  <meta name="description" content="An interactive CPU scheduling simulator. Animate six algorithms, inspect the ready queue, and compare performance on the same workload.">
+  <meta property="og:title" content="CPU Scheduling Studio">
+  <meta property="og:description" content="See what runs, what waits, and why. Explore six CPU scheduling algorithms on an interactive timeline.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cpu-scheduling-studio.vercel.app/">
+  <link rel="icon" href="/assets/chip.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/studio.css">
+  <title>CPU Scheduling Studio</title>
+</head>
+<body>
+  <svg class="icon-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.8a3.3 3.3 0 0 0-.9-2.5c3-.3 6.2-1.5 6.2-7A5.4 5.4 0 0 0 19 5a5 5 0 0 0-.1-3.8S17.7.9 15 2.7a14.5 14.5 0 0 0-6 0C6.3.9 5.1 1.2 5.1 1.2A5 5 0 0 0 5 5a5.4 5.4 0 0 0-1.3 3.7c0 5.5 3.2 6.7 6.2 7A3.3 3.3 0 0 0 9 18.2V22"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M5 3v18m7-18v18m7-18v18M2 8h6m1 8h6m1-7h6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 5.8v12.4a.7.7 0 0 0 1.1.6l9.3-6.2a.7.7 0 0 0 0-1.2L9.1 5.2a.7.7 0 0 0-1.1.6Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="M6 5v14m13-14-9 7 9 7z"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M18 5v14M5 5l9 7-9 7z"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="cycle" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 0 14 5l2-2m0-4a8 8 0 0 0-14-5L4 9m0-5v5h5m11 12v-5h-5"/></symbol>
+    <symbol id="bolt" viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-12h-6l1-8Z"/></symbol>
+    <symbol id="activity" viewBox="0 0 24 24"><path d="M2 12h4l3-7 5 14 3-7h5"/></symbol>
+    <symbol id="compare-icon" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
+    <symbol id="share-icon" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 8-2 2a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m4 4a3.5 3.5 0 0 0 5 0l4-4a3.5 3.5 0 0 0-5-5l-2 2" transform="translate(1 1) scale(.91)"/></symbol>
+    <symbol id="timeline-icon" viewBox="0 0 24 24"><path d="M3 7h8m3 0h7M3 12h4m3 0h11M3 17h11m3 0h4"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6a7 7 0 0 0-4-2H3v15h5a7 7 0 0 1 4 2m0-15a7 7 0 0 1 4-2h5v15h-5a7 7 0 0 0-4 2m0-15v15"/></symbol>
+  </svg>
+  <a class="skip-link" href="#studio">Skip to simulator</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#" aria-label="CPU Scheduling Studio home"><span class="brand-icon"><svg><use href="#chip"/></svg></span><span>CPU<span class="brand-secondary"> Scheduling Studio</span></span></a>
+      <nav aria-label="Studio navigation">
+        <a class="nav-current" href="#studio">Simulator</a><a href="#compare">Compare</a><a href="#guide">Guide</a>
+      </nav>
+      <a class="button source-link" href="https://github.com/Tech-Adii/cpu-scheduling-studio"><svg><use href="#github"/></svg><span>GitHub</span></a>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-content">
+        <p class="eyebrow"><span aria-hidden="true"></span> Operating systems lab</p>
+        <h1 id="page-title">CPU Scheduling<br><em>Studio.</em></h1>
+        <p class="hero-copy">See what runs, what waits, and why. Step through six scheduling algorithms on an interactive CPU timeline.</p>
+        <a href="#studio" class="button button-lime"><svg><use href="#sliders"/></svg> Open simulator</a>
+      </div>
+    </section>
+    <section id="studio" class="section" aria-labelledby="studio-title">
+      <div class="section-heading">
+        <div><h2 id="studio-title">Simulation workbench</h2><p>Set a workload, choose a policy, and inspect each clock tick.</p></div>
+        <button id="share" type="button" class="button button-outline"><svg><use href="#share-icon"/></svg><span>Share workload</span></button>
+      </div>
+      <div class="workbench">
+        <form id="workload" class="panel workload" novalidate>
+          <div class="panel-heading"><span class="panel-icon"><svg><use href="#sliders"/></svg></span><div><h3>Workload</h3><p id="process-count"></p></div></div>
+          <div class="workload-inner">
+            <label class="field-label" for="preset">Preset</label>
+            <select id="preset" aria-label="Workload preset">
+              <option value="mixed">Mixed workload</option><option value="preemption">Preemption demo</option><option value="idle">Idle gaps</option><option value="priority">Priority arrivals</option><option value="custom">Custom workload</option>
+            </select>
+            <div class="input-table-wrap">
+              <table class="input-table">
+                <thead><tr><th scope="col">Process</th><th scope="col">Arrival</th><th scope="col">Burst</th><th scope="col">Priority</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
+                <tbody id="job-rows"></tbody>
+              </table>
+            </div>
+            <button id="add-job" type="button" class="button add-job"><svg><use href="#plus"/></svg> Add process</button>
+            <div class="policy-settings">
+              <div><label class="field-label" for="policy">Scheduling algorithm</label><select id="policy"></select></div>
+              <div id="quantum-setting"><label class="field-label" for="quantum">Quantum</label><input id="quantum" type="number" inputmode="numeric" min="1" max="60" value="2"></div>
+            </div>
+            <p class="policy-description" id="policy-description"></p>
+            <button type="submit" class="button button-primary run"><svg><use href="#play"/></svg> Run simulation</button>
+            <p id="form-note" class="form-note" aria-live="polite" hidden></p>
+          </div>
+        </form>
+        <div class="results-column">
+          <div class="panel timeline-panel">
+            <div class="panel-heading timeline-heading"><span class="panel-icon"><svg><use href="#timeline-icon"/></svg></span><div><h3>Execution timeline</h3><p>Gantt chart · Single CPU</p></div><span class="active-policy" id="active-policy"></span></div>
+            <div class="timeline-body">
+              <div class="scope" aria-label="Execution chart">
+                <div class="scope-heading"><span>CPU 0</span><span id="makespan"></span></div>
+                <div class="timeline-scroll" id="timeline-scroll" tabindex="0" aria-label="Schedule intervals">
+                  <div id="plot" class="plot"><div id="segments" class="segments"></div><div id="ticks" class="ticks" aria-hidden="true"></div><div id="cursor" class="cursor" aria-hidden="true"></div></div>
+                </div>
+                <div id="legend" class="legend"></div>
+              </div>
+              <div class="player">
+                <div class="player-buttons">
+                  <button type="button" id="playback" class="button player-main" aria-label="Play timeline" title="Play timeline"><svg><use href="#play"/></svg></button>
+                  <button type="button" id="back" class="button icon-button" aria-label="Previous tick" title="Previous tick"><svg><use href="#prev"/></svg></button>
+                  <button type="button" id="forward" class="button icon-button" aria-label="Next tick" title="Next tick"><svg><use href="#next"/></svg></button>
+                  <button type="button" id="rewind" class="button icon-button" aria-label="Reset playhead" title="Reset playhead"><svg><use href="#reset"/></svg></button>
+                </div>
+                <input type="range" id="scrub" min="0" max="19" value="0" aria-label="Simulation clock">
+                <output id="clock-readout" for="scrub"></output>
+                <label class="sr-only" for="speed">Playback speed</label>
+                <select id="speed" class="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+              </div>
+              <div class="inspector">
+                <div><span class="micro-label">On CPU</span><div id="running" class="queue-list"></div></div>
+                <div><span class="micro-label">Ready queue</span><div id="ready" class="queue-list"></div></div>
+                <div><span class="micro-label">Completed</span><div id="completed" class="queue-list"></div></div>
+              </div>
+              <p id="tick-note" class="tick-note"></p>
+            </div>
+          </div>
+          <div class="metrics" id="metrics" aria-label="Summary for the full run"></div>
+        </div>
+      </div>
+      <details class="panel results" open>
+        <summary><span class="panel-icon"><svg><use href="#activity"/></svg></span><span><strong>Process metrics</strong><small>Completion, turnaround, waiting, and response for each process.</small></span></summary>
+        <div class="results-inner">
+          <div class="data-table-wrap" tabindex="0" aria-label="Process metrics table"><table id="result-table" class="data-table"></table></div>
+          <button id="export" type="button" class="button button-outline"><svg><use href="#download"/></svg> Export CSV</button>
+        </div>
+      </details>
+    </section>
+    <section id="compare" class="section" aria-labelledby="compare-title">
+      <div class="section-heading"><div><h2 id="compare-title">Compare algorithms</h2><p>Six policies, one workload. See how the trade-offs change.</p></div></div>
+      <div class="panel compare-panel">
+        <div class="panel-heading"><span class="panel-icon"><svg><use href="#compare-icon"/></svg></span><div><h3>Performance comparison</h3><p id="compare-subtitle"></p></div></div>
+        <div class="compare-inner">
+          <div class="compare-chart">
+            <label class="field-label" for="compare-metric">Chart metric</label>
+            <select id="compare-metric"><option value="wait">Average waiting time</option><option value="turnaround">Average turnaround time</option><option value="response">Average response time</option><option value="utilization">CPU utilization</option><option value="switches">Context switches</option></select>
+            <div id="bars" class="bars"></div>
+            <p id="compare-insight" class="compare-insight"></p>
+          </div>
+          <div class="data-table-wrap compare-table-wrap" tabindex="0" aria-label="Algorithm comparison table"><table class="data-table compare-table" id="compare-table"></table></div>
+        </div>
+      </div>
+    </section>
+    <section id="guide" class="section" aria-labelledby="guide-title">
+      <div class="section-heading"><div><h2 id="guide-title">Algorithm guide</h2><p>How each policy picks the next process.</p></div></div>
+      <div id="guide-list" class="guide-list"></div>
+      <details class="panel model-notes"><summary><span class="panel-icon"><svg><use href="#book"/></svg></span><span><strong>How to read the numbers</strong><small>Metric definitions and simulation assumptions.</small></span></summary>
+        <div class="model-content"><dl><dt>Waiting</dt><dd>Turnaround minus the CPU burst.</dd><dt>Turnaround</dt><dd>Completion time minus arrival time.</dd><dt>Response</dt><dd>First execution time minus arrival time.</dd><dt>CPU utilization</dt><dd>Busy ticks divided by all ticks from time zero to completion.</dd><dt>Context switches</dt><dd>Consecutive busy ticks executed by different processes. Switching has zero time cost.</dd></dl>
+          <p>The model uses one CPU, integer clock ticks and one CPU burst per process. A lower priority number means higher priority. Equal ranks use earlier arrival, then row order. Round Robin enqueues arrivals at a time-slice boundary before rejoining the expired process.</p></div>
+      </details>
+    </section>
+  </main>
+  <footer><div class="shell footer-content"><span>CPU Scheduling Studio</span><a href="https://github.com/Tech-Adii/cpu-scheduling-studio">Source on GitHub</a></div></footer>
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <form method="dialog">
+      <h2 id="share-title">Share workload</h2>
+      <label class="field-label" for="share-url">Workload link</label>
+      <input id="share-url" type="url" readonly>
+      <button class="button button-primary">Done</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="/studio.mjs"></script>
+</body>
+</html>
